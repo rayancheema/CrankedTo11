@@ -1,0 +1,1621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRANKED TO 11 — Print-O-Matic 9000</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --pink: #ff3b9d;
+  --cyan: #35f5ff;
+  --yellow: #ffe66d;
+  --purple: #8b5cf6;
+  --dark: #100b20;
+  --panel: #1b1230;
+  --green: #8aff80;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 20%, #302052 0%, transparent 60%),
+    #090613;
+  color: white;
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+button { font-family: inherit; cursor: pointer; }
+
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  opacity: .12;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    #000 4px
+  );
+}
+
+.glow {
+  text-shadow: 0 0 8px currentColor, 0 0 20px currentColor;
+}
+
+.pixel {
+  font-family: 'Press Start 2P', monospace;
+  line-height: 1.7;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- INTRO / ONBOARDING ---------- */
+
+#intro {
+  min-height: 100vh;
+  padding: 25px 18px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-shell {
+  width: min(1050px, 100%);
+  border: 3px solid var(--purple);
+  background: rgba(17, 10, 32, .96);
+  box-shadow: 0 0 25px #8b5cf655, inset 0 0 35px #8b5cf622;
+  padding: clamp(18px, 4vw, 38px);
+  position: relative;
+}
+
+.intro-shell::before {
+  content: "ARCADE SYSTEM // EMPLOYEE TRAINING";
+  position: absolute;
+  top: -13px;
+  left: 22px;
+  padding: 3px 12px;
+  background: var(--dark);
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.intro-title {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.intro-title h1 {
+  font-family: 'Press Start 2P', monospace;
+  color: var(--yellow);
+  font-size: clamp(17px, 3.3vw, 30px);
+  line-height: 1.8;
+  text-shadow: 4px 4px #9b267c, 0 0 22px #ff3b9d;
+  margin: 0;
+}
+
+.intro-title p {
+  color: var(--cyan);
+  letter-spacing: 4px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.slide {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: center;
+  min-height: 340px;
+  animation: slideIn .35s ease;
+}
+
+.slide.active { display: grid; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.slide-art {
+  min-height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle, #44235f 0%, #1a1030 60%, transparent 75%);
+  border: 1px solid #633e91;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 5px, #ffffff08 6px
+  );
+  pointer-events: none;
+}
+
+/* Evil boss illustration made directly in HTML/CSS */
+.boss {
+  width: 190px;
+  height: 225px;
+  position: relative;
+  animation: bossFloat 2.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px #ff3b9d88);
+}
+
+@keyframes bossFloat {
+  0%,100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+
+.boss-hair {
+  position: absolute;
+  top: 0;
+  left: 25px;
+  width: 140px;
+  height: 65px;
+  background: #19101e;
+  clip-path: polygon(0 55%, 10% 0, 25% 37%, 40% 0, 53% 35%, 70% 0, 85% 40%, 100% 10%, 95% 100%, 5% 100%);
+  z-index: 3;
+}
+
+.boss-head {
+  position: absolute;
+  top: 32px;
+  left: 34px;
+  width: 122px;
+  height: 120px;
+  background: linear-gradient(135deg, #ffd0a4, #d68b82);
+  border: 5px solid #241329;
+  border-radius: 35% 35% 45% 45%;
+  z-index: 2;
+}
+
+.boss-ear {
+  position: absolute;
+  top: 82px;
+  width: 18px;
+  height: 34px;
+  background: #d68b82;
+  border: 3px solid #241329;
+  border-radius: 50%;
+}
+
+.boss-ear.left { left: 25px; }
+.boss-ear.right { right: 25px; }
+
+.boss-brow {
+  position: absolute;
+  top: 37px;
+  width: 38px;
+  height: 9px;
+  background: #29172a;
+  border-radius: 5px;
+}
+
+.boss-brow.left { left: 12px; transform: rotate(18deg); }
+.boss-brow.right { right: 12px; transform: rotate(-18deg); }
+
+.boss-eye {
+  position: absolute;
+  top: 51px;
+  width: 17px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.boss-eye.left { left: 20px; }
+.boss-eye.right { right: 20px; }
+
+.boss-eye::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 9px;
+  background: #e51e55;
+  border-radius: 50%;
+  margin: 2px auto;
+}
+
+.boss-nose {
+  position: absolute;
+  top: 62px;
+  left: 53px;
+  width: 15px;
+  height: 18px;
+  border-right: 3px solid #9d575b;
+  transform: rotate(15deg);
+}
+
+.boss-mouth {
+  position: absolute;
+  top: 88px;
+  left: 35px;
+  width: 48px;
+  height: 16px;
+  background: #451525;
+  border: 3px solid #291329;
+  border-radius: 4px 4px 15px 15px;
+}
+
+.boss-mouth::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  width: 28px;
+  height: 4px;
+  background: white;
+}
+
+.boss-body {
+  position: absolute;
+  bottom: 0;
+  left: 14px;
+  width: 162px;
+  height: 95px;
+  background: linear-gradient(130deg, #ff3b68, #851e52);
+  border: 5px solid #241329;
+  border-radius: 35px 35px 12px 12px;
+  z-index: 1;
+}
+
+.boss-tie {
+  position: absolute;
+  top: 5px;
+  left: 65px;
+  width: 25px;
+  height: 75px;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 100% 15%, 70% 100%, 30% 100%, 0 15%);
+}
+
+.boss-badge {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--yellow);
+  font-size: 9px;
+  z-index: 4;
+  font-weight: bold;
+}
+
+.boss-label {
+  position: absolute;
+  bottom: 12px;
+  color: var(--pink);
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.slide-copy .eyebrow {
+  color: var(--pink);
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.slide-copy h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(17px, 2.2vw, 23px);
+  line-height: 1.7;
+  color: var(--yellow);
+  margin: 0 0 18px;
+}
+
+.slide-copy p {
+  color: #d8cce8;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.dialogue {
+  margin-top: 20px;
+  padding: 15px;
+  border-left: 4px solid var(--pink);
+  background: #ff3b9d12;
+  color: white;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.dialogue strong { color: var(--pink); }
+
+.control-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 13px 0;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.key {
+  min-width: 47px;
+  padding: 8px 10px;
+  text-align: center;
+  background: #281c40;
+  border: 2px solid var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 3px #147c83;
+  font-weight: bold;
+}
+
+.progress-area {
+  margin-top: 25px;
+  border-top: 1px solid #49345f;
+  padding-top: 18px;
+}
+
+.progress-top {
+  display: flex;
+  justify-content: space-between;
+  color: #a99cba;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.progress-dots {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  margin: 14px 0 20px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #514263;
+}
+
+.dot.active {
+  background: var(--pink);
+  box-shadow: 0 0 12px var(--pink);
+}
+
+.intro-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arcade-btn {
+  border: 2px solid var(--cyan);
+  background: #172b3a;
+  color: var(--cyan);
+  padding: 13px 18px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 4px #0c111e;
+  transition: .15s;
+}
+
+.arcade-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px #0c111e, 0 0 18px #35f5ff66;
+}
+
+.arcade-btn.primary {
+  color: #170d20;
+  background: var(--yellow);
+  border-color: var(--yellow);
+  box-shadow: 0 4px #9b6826;
+}
+
+.arcade-btn.pink {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: #35152e;
+}
+
+/* ---------- GAME SCREEN ---------- */
+
+#game {
+  min-height: 100vh;
+  padding: 20px;
+  display: none;
+}
+
+.game-wrap {
+  width: min(1100px, 100%);
+  margin: auto;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.game-header h1 {
+  font: 17px/1.8 'Press Start 2P', monospace;
+  color: var(--yellow);
+  text-shadow: 0 0 15px #ff3b9d;
+}
+
+.game-header p {
+  color: var(--cyan);
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.hud-box {
+  padding: 12px;
+  background: #1c1230;
+  border: 2px solid #64418b;
+  text-align: center;
+}
+
+.hud-label {
+  color: #a99cba;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.hud-value {
+  font: 17px 'Press Start 2P', monospace;
+  color: var(--cyan);
+  margin-top: 10px;
+}
+
+.meter {
+  height: 9px;
+  background: #100b20;
+  margin-top: 9px;
+  border: 1px solid #55436b;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  transition: width .1s;
+  background: var(--green);
+}
+
+#angerFill { background: var(--pink); }
+#heatFill { background: var(--yellow); }
+#paperFill { background: var(--cyan); }
+
+.arcade-screen {
+  position: relative;
+  min-height: 440px;
+  overflow: hidden;
+  border: 8px solid #40305b;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 40%, #392052, #110b20 75%);
+  box-shadow:
+    0 0 0 4px #100b20,
+    0 0 30px #8b5cf688,
+    inset 0 0 40px #000;
+}
+
+.screen-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 18px;
+  color: var(--cyan);
+  font-size: 11px;
+  border-bottom: 1px solid #64418b;
+}
+
+.printer {
+  position: absolute;
+  width: min(340px, 70%);
+  height: 190px;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+}
+
+.printer-body {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(145deg, #d8d6e7, #77728d);
+  border: 7px solid #29223e;
+  border-radius: 22px 22px 13px 13px;
+  box-shadow: 0 15px 0 #211a35, 0 0 25px #35f5ff44;
+}
+
+.printer-top {
+  position: absolute;
+  left: 10%;
+  top: 15px;
+  width: 80%;
+  height: 30px;
+  background: #514766;
+  border: 4px solid #272037;
+  border-radius: 10px;
+}
+
+.printer-slot {
+  position: absolute;
+  left: 15%;
+  top: 55px;
+  width: 70%;
+  height: 15px;
+  background: #171321;
+  border: 3px solid #655d79;
+}
+
+.printer-light {
+  position: absolute;
+  right: 13%;
+  top: 85px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 15px var(--green);
+}
+
+.paper {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 105px;
+  height: 0px;
+  background: repeating-linear-gradient(white 0 14px, #bbb 15px 16px);
+  border: 2px solid #eee;
+  transition: height .2s;
+}
+
+.printer-brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100px;
+  text-align: center;
+  color: #342844;
+  font: 10px 'Press Start 2P', monospace;
+}
+
+.game-boss {
+  position: absolute;
+  top: 55px;
+  right: 7%;
+  transform: scale(.55);
+  transform-origin: top right;
+}
+
+.boss-angry {
+  animation: angry .15s infinite alternate;
+}
+
+@keyframes angry {
+  from { transform: scale(.55) rotate(-2deg); }
+  to { transform: scale(.58) rotate(2deg); }
+}
+
+.game-message {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  width: 80%;
+  text-align: center;
+  color: var(--yellow);
+  font: 11px/2 'Press Start 2P', monospace;
+  text-shadow: 0 0 12px #ff3b9d;
+}
+
+.popup {
+  position: absolute;
+  width: 175px;
+  background: #211433;
+  border: 2px solid var(--pink);
+  box-shadow: 0 0 18px #ff3b9d55;
+  z-index: 5;
+  animation: popupIn .2s ease-out;
+}
+
+@keyframes popupIn {
+  from { transform: scale(.2) rotate(-10deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+.popup-head {
+  background: var(--pink);
+  color: #160b20;
+  padding: 5px 7px;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.popup-body {
+  padding: 10px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.float-text {
+  position: absolute;
+  color: var(--yellow);
+  font-weight: bold;
+  font-size: 17px;
+  pointer-events: none;
+  animation: floatUp .9s forwards;
+  z-index: 10;
+  text-shadow: 0 0 10px currentColor;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-65px); opacity: 0; }
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.control-card {
+  background: #1b1230;
+  border: 2px solid #5b3c7c;
+  padding: 13px;
+  text-align: center;
+}
+
+.control-card h3 {
+  color: var(--pink);
+  font-size: 11px;
+  margin: 0 0 9px;
+}
+
+.control-card p {
+  color: #c6b8d8;
+  font-size: 11px;
+  margin: 0;
+  line-height: 1.8;
+}
+
+#crankButton {
+  width: 100%;
+  padding: 17px;
+  background: linear-gradient(135deg, #ff3b9d, #b42dff);
+  color: white;
+  border: 3px solid #ffb4df;
+  font: 13px 'Press Start 2P', monospace;
+  box-shadow: 0 6px #671b68, 0 0 20px #ff3b9d66;
+  touch-action: none;
+}
+
+#crankButton:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px #671b68;
+}
+
+.game-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.action-btn {
+  padding: 12px 16px;
+  background: #211635;
+  color: var(--cyan);
+  border: 2px solid var(--cyan);
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.action-btn:hover { background: #263b4c; }
+
+#status {
+  color: var(--yellow);
+  text-align: center;
+  min-height: 25px;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+#endScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: #090613ee;
+  padding: 20px;
+}
+
+.end-card {
+  width: min(500px, 100%);
+  padding: 30px;
+  text-align: center;
+  border: 3px solid var(--pink);
+  background: #1b1230;
+  box-shadow: 0 0 35px #ff3b9d66;
+}
+
+.end-card h2 {
+  font: 20px/1.8 'Press Start 2P', monospace;
+  color: var(--yellow);
+}
+
+.end-card p {
+  line-height: 1.8;
+  color: #d8cce8;
+}
+
+@media(max-width: 700px) {
+  .slide.active { grid-template-columns: 1fr; gap: 15px; }
+  .slide-art { min-height: 220px; }
+  .boss { transform: scale(.8); }
+  .hud { grid-template-columns: repeat(2, 1fr); }
+  .controls { grid-template-columns: 1fr; }
+  .arcade-screen { min-height: 400px; }
+  .game-boss { right: -10px; transform: scale(.4); }
+  .game-header h1 { font-size: 13px; }
+  .intro-buttons { flex-wrap: wrap; }
+  .intro-buttons button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+<div class="scanlines"></div>
+
+<!-- ONBOARDING -->
+<section id="intro">
+  <div class="intro-shell">
+
+    <div class="intro-title">
+      <h1>CRANKED TO 11</h1>
+      <p>THE PRINT-O-MATIC 9000</p>
+    </div>
+
+    <!-- SLIDE 1 -->
+    <div class="slide active">
+      <div class="slide-art">
+        <div class="boss">
+          <div class="boss-hair"></div>
+          <div class="boss-ear left"></div>
+          <div class="boss-ear right"></div>
+          <div class="boss-head">
+            <div class="boss-brow left"></div>
+            <div class="boss-brow right"></div>
+            <div class="boss-eye left"></div>
+            <div class="boss-eye right"></div>
+            <div class="boss-nose"></div>
+            <div class="boss-mouth"></div>
+          </div>
+          <div class="boss-body">
+            <div class="boss-tie"></div>
+          </div>
+          <div class="boss-badge">BOSS</div>
+        </div>
+        <div class="boss-label">YOUR NEW MANAGER</div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">01 // THE INTRODUCTION</div>
+        <h2>WELCOME TO YOUR WORST JOB.</h2>
+        <p>Meet Mr. Grump. He runs the most unreasonable office in the world.</p>
+        <p>He has one obsession: printing. And unfortunately, you are the printer operator.</p>
+        <div class="dialogue">
+          <strong>MR. GRUMP:</strong><br>
+          "I WANT 10,000 PAGES. AND I WANT THEM NOW. WHAT ARE YOU WAITING FOR?"
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide">
+      <div class="slide-art">
+        <div class="boss">
+          <div class="boss-hair"></div>
+          <div class="boss-ear left"></div>
+          <div class="boss-ear right"></div>
+          <div class="boss-head">
+            <div class="boss-brow left"></div>
+            <div class="boss-brow right"></div>
+            <div class="boss-eye left"></div>
+            <div class="boss-eye right"></div>
+            <div class="boss-nose"></div>
+            <div class="boss-mouth"></div>
+          </div>
+          <div class="boss-body"><div class="boss-tie"></div></div>
+          <div class="boss-badge">BOSS</div>
+        </div>
+        <div class="boss-label">HE IS WATCHING YOU.</div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">02 // YOUR MISSION</div>
+        <h2>10,000 PAGES. ONE SHIFT.</h2>
+        <p>Your mission is simple. Print 10,000 pages before your shift ends.</p>
+        <p>But Mr. Grump is impatient. Every mistake makes his anger rise.</p>
+        <div class="dialogue">
+          <strong>YOUR OBJECTIVE:</strong><br>
+          Reach 10,000 pages before the timer hits zero or the boss loses his mind.
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide">
+      <div class="slide-art">
+        <div style="text-align:center">
+          <div style="font-size:90px;filter:drop-shadow(0 0 15px #35f5ff)">🖨️</div>
+          <div class="pixel glow" style="color:var(--cyan);font-size:13px">CRANK IT!</div>
+          <div style="font-size:40px;margin-top:15px">⚡ ⚡ ⚡</div>
+        </div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">03 // THE CONTROLS</div>
+        <h2>MAKE THAT PRINTER WORK.</h2>
+        <p>Your keyboard is your best friend. Learn these controls before the shift starts.</p>
+
+        <div class="control-line"><span class="key">SPACE</span> Hold or mash to print pages.</div>
+        <div class="control-line"><span class="key">Z</span> Activate a power boost.</div>
+        <div class="control-line"><span class="key">X</span> Buy a random upgrade.</div>
+        <div class="control-line"><span class="key">M</span> Toggle arcade sound.</div>
+
+        <div class="dialogue">
+          TIP: Holding SPACE works. Mashing SPACE works too. Just keep printing!
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide">
+      <div class="slide-art">
+        <div style="text-align:center">
+          <div style="font-size:75px">☕</div>
+          <div style="font-size:55px">📄 ⚡</div>
+          <div class="pixel" style="font-size:12px;color:var(--yellow)">UPGRADE!</div>
+        </div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">04 // POWER-UPS</div>
+        <h2>CHEAT THE SYSTEM.</h2>
+        <p>Printing earns you tokens. Spend them on upgrades to survive the shift.</p>
+        <div class="control-line"><span class="key">Z</span> Spend tokens for a printing boost.</div>
+        <div class="control-line"><span class="key">X</span> Purchase a random upgrade.</div>
+        <p>Upgrades can refill paper, cool the machine, distract the boss or give you bonus pages.</p>
+        <div class="dialogue">
+          <strong>REMEMBER:</strong> Tokens are valuable. Don't waste them!
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide">
+      <div class="slide-art">
+        <div class="boss" style="animation-duration:.5s">
+          <div class="boss-hair"></div>
+          <div class="boss-ear left"></div>
+          <div class="boss-ear right"></div>
+          <div class="boss-head">
+            <div class="boss-brow left"></div>
+            <div class="boss-brow right"></div>
+            <div class="boss-eye left"></div>
+            <div class="boss-eye right"></div>
+            <div class="boss-nose"></div>
+            <div class="boss-mouth"></div>
+          </div>
+          <div class="boss-body"><div class="boss-tie"></div></div>
+          <div class="boss-badge">BOSS</div>
+        </div>
+        <div class="boss-label">ANGER LEVEL: RISING</div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">05 // SURVIVAL GUIDE</div>
+        <h2>DON'T MAKE HIM ANGRY.</h2>
+        <p>Keep an eye on your machine. You have three important meters.</p>
+        <p><strong style="color:var(--pink)">BOSS ANGER:</strong> If it reaches 100%, your shift is over.</p>
+        <p><strong style="color:var(--cyan)">PAPER:</strong> Running out causes problems. Refill it with upgrades.</p>
+        <p><strong style="color:var(--yellow)">HEAT:</strong> Overworking the printer makes it overheat.</p>
+        <div class="dialogue">
+          <strong>MR. GRUMP:</strong><br>
+          "I'M WATCHING YOU. DON'T EVEN THINK ABOUT TAKING A BREAK."
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide">
+      <div class="slide-art">
+        <div style="text-align:center">
+          <div style="font-size:90px">🏆</div>
+          <div class="pixel" style="font-size:13px;color:var(--yellow)">THE FINAL SHIFT</div>
+          <div style="font-size:32px;margin-top:15px">💥 🖨️ 💥</div>
+        </div>
+      </div>
+
+      <div class="slide-copy">
+        <div class="eyebrow">06 // FINAL INSTRUCTIONS</div>
+        <h2>READY TO GET CRANKED?</h2>
+        <p>That's everything. The printer is waiting. The boss is watching. The clock is ticking.</p>
+        <p>Can you reach 10,000 pages before everything goes wrong?</p>
+        <div class="dialogue">
+          <strong>MR. GRUMP:</strong><br>
+          "YOUR SHIFT STARTS NOW. TEN THOUSAND PAGES. NO EXCUSES!"
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-area">
+      <div class="progress-top">
+        <span id="slideCounter">TRAINING MODULE 01 / 06</span>
+        <span>EMPLOYEE CLEARANCE: LEVEL 1</span>
+      </div>
+
+      <div class="progress-dots" id="dots"></div>
+
+      <div class="intro-buttons">
+        <button class="arcade-btn pink" id="backBtn" onclick="changeSlide(-1)">← BACK</button>
+        <button class="arcade-btn" onclick="skipTutorial()">SKIP TUTORIAL</button>
+        <button class="arcade-btn primary" id="nextBtn" onclick="changeSlide(1)">NEXT →</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game">
+  <div class="game-wrap">
+
+    <div class="game-header">
+      <h1>PRINT-O-MATIC 9000</h1>
+      <p>EMPLOYEE SHIFT // NO BREAKS ALLOWED</p>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-label">PAGES PRINTED</div>
+        <div class="hud-value" id="pages">0</div>
+        <div class="meter"><div class="meter-fill" id="pagesFill"></div></div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">TIME LEFT</div>
+        <div class="hud-value" id="time">90</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">BOSS ANGER</div>
+        <div class="hud-value" id="anger">0%</div>
+        <div class="meter"><div class="meter-fill" id="angerFill"></div></div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">TOKENS</div>
+        <div class="hud-value" id="tokens">0</div>
+      </div>
+    </div>
+
+    <div class="hud" style="grid-template-columns:1fr 1fr">
+      <div class="hud-box">
+        <div class="hud-label">PAPER SUPPLY</div>
+        <div class="meter"><div class="meter-fill" id="paperFill"></div></div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-label">PRINTER HEAT</div>
+        <div class="meter"><div class="meter-fill" id="heatFill"></div></div>
+      </div>
+    </div>
+
+    <div class="arcade-screen" id="screen">
+      <div class="screen-top">
+        <span>● SYSTEM ONLINE</span>
+        <span id="speedLabel">SPEED: 1X</span>
+      </div>
+
+      <div class="game-boss" id="gameBoss">
+        <div class="boss">
+          <div class="boss-hair"></div>
+          <div class="boss-ear left"></div>
+          <div class="boss-ear right"></div>
+          <div class="boss-head">
+            <div class="boss-brow left"></div>
+            <div class="boss-brow right"></div>
+            <div class="boss-eye left"></div>
+            <div class="boss-eye right"></div>
+            <div class="boss-nose"></div>
+            <div class="boss-mouth"></div>
+          </div>
+          <div class="boss-body"><div class="boss-tie"></div></div>
+          <div class="boss-badge">BOSS</div>
+        </div>
+      </div>
+
+      <div class="game-message" id="gameMessage">YOUR SHIFT HAS STARTED!</div>
+
+      <div class="printer" id="printer">
+        <div class="paper" id="paperOutput"></div>
+        <div class="printer-body">
+          <div class="printer-top"></div>
+          <div class="printer-slot"></div>
+          <div class="printer-light" id="printerLight"></div>
+          <div class="printer-brand">PRINT-O-MATIC</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-card">
+        <h3>MAIN CONTROL</h3>
+        <button id="crankButton">HOLD SPACE / CRANK!</button>
+        <p style="margin-top:10px">Mash or hold SPACE to print pages.</p>
+      </div>
+      <div class="control-card">
+        <h3>POWER BOOST</h3>
+        <p>Press Z</p>
+        <p style="color:var(--yellow)">Cost: 20 tokens</p>
+      </div>
+      <div class="control-card">
+        <h3>RANDOM UPGRADE</h3>
+        <p>Press X</p>
+        <p style="color:var(--yellow)">Cost: 35 tokens</p>
+      </div>
+    </div>
+
+    <div class="game-actions">
+      <button class="action-btn" onclick="toggleMute()">M // SOUND ON/OFF</button>
+      <button class="action-btn" onclick="showTutorial()">VIEW TRAINING</button>
+    </div>
+
+    <div id="status">YOUR SHIFT IS LIVE. GET PRINTING!</div>
+
+  </div>
+</section>
+
+<div id="endScreen">
+  <div class="end-card">
+    <h2 id="endTitle">SHIFT OVER</h2>
+    <p id="endText"></p>
+    <p id="finalScore"></p>
+    <button class="arcade-btn primary" onclick="restartGame()">PLAY AGAIN</button>
+    <button class="arcade-btn" onclick="showTutorial()">TRAINING</button>
+  </div>
+</div>
+
+<script>
+/* ---------- ONBOARDING ---------- */
+
+const slides = [...document.querySelectorAll('.slide')];
+let currentSlide = 0;
+
+const dotsContainer = document.getElementById('dots');
+
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dotsContainer.appendChild(dot);
+});
+
+function renderSlide() {
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('active', i === currentSlide);
+  });
+
+  [...dotsContainer.children].forEach((dot, i) => {
+    dot.classList.toggle('active', i === currentSlide);
+  });
+
+  document.getElementById('slideCounter').textContent =
+    `TRAINING MODULE 0${currentSlide + 1} / 06`;
+
+  document.getElementById('backBtn').style.visibility =
+    currentSlide === 0 ? 'hidden' : 'visible';
+
+  document.getElementById('nextBtn').textContent =
+    currentSlide === slides.length - 1 ? 'START SHIFT →' : 'NEXT →';
+}
+
+function changeSlide(direction) {
+  if (direction === 1 && currentSlide === slides.length - 1) {
+    startGame();
+    return;
+  }
+
+  currentSlide = Math.max(0, Math.min(slides.length - 1, currentSlide + direction));
+  renderSlide();
+}
+
+function skipTutorial() {
+  startGame();
+}
+
+function showTutorial() {
+  stopGame();
+  document.getElementById('endScreen').style.display = 'none';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('intro').style.display = 'flex';
+  currentSlide = 0;
+  renderSlide();
+}
+
+/* ---------- GAME VARIABLES ---------- */
+
+let running = false;
+let pages = 0;
+let tokens = 0;
+let anger = 0;
+let paper = 100;
+let heat = 0;
+let timeLeft = 90;
+let speed = 1;
+let boostTimer = 0;
+let distractionTimer = 0;
+let crankHeld = false;
+let crankAccumulator = 0;
+let popupTimer = 0;
+let gameTimer = null;
+let lastFrame = 0;
+let muted = false;
+let audioContext = null;
+let bestScore = Number(localStorage.getItem('printomaticBest') || 0);
+
+const $ = id => document.getElementById(id);
+
+function startGame() {
+  $('intro').style.display = 'none';
+  $('game').style.display = 'block';
+  $('endScreen').style.display = 'none';
+
+  resetValues();
+  running = true;
+  lastFrame = performance.now();
+
+  audioContext = null;
+  sound('start');
+  $('gameMessage').textContent = 'SHIFT STARTED! PRINT, PRINT, PRINT!';
+  $('status').textContent = 'SPACE TO CRANK. YOUR BOSS IS WATCHING.';
+  requestAnimationFrame(gameLoop);
+}
+
+function resetValues() {
+  pages = 0;
+  tokens = 0;
+  anger = 0;
+  paper = 100;
+  heat = 0;
+  timeLeft = 90;
+  speed = 1;
+  boostTimer = 0;
+  distractionTimer = 0;
+  crankHeld = false;
+  crankAccumulator = 0;
+  popupTimer = 0;
+  $('screen').querySelectorAll('.popup, .float-text').forEach(el => el.remove());
+  updateHUD();
+}
+
+function stopGame() {
+  running = false;
+  crankHeld = false;
+}
+
+function restartGame() {
+  startGame();
+}
+
+/* ---------- AUDIO ---------- */
+
+function getAudio() {
+  if (muted) return null;
+
+  try {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  } catch {
+    return null;
+  }
+}
+
+function sound(type) {
+  const ctx = getAudio();
+  if (!ctx) return;
+
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+
+  const now = ctx.currentTime;
+
+  const sounds = {
+    start: [260, 600, .25],
+    crank: [100 + Math.random() * 90, 70, .045],
+    boost: [250, 900, .3],
+    upgrade: [450, 1000, .25],
+    warning: [160, 100, .2],
+    win: [500, 1000, .6],
+    lose: [200, 60, .6]
+  };
+
+  const [start, end, duration] = sounds[type] || sounds.crank;
+
+  oscillator.type = type === 'warning' || type === 'lose' ? 'sawtooth' : 'square';
+  oscillator.frequency.setValueAtTime(start, now);
+  oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, end), now + duration);
+
+  gain.gain.setValueAtTime(.07, now);
+  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
+
+function toggleMute() {
+  muted = !muted;
+  $('status').textContent = muted ? 'SOUND MUTED.' : 'SOUND ENABLED.';
+}
+
+/* ---------- PRINTING ---------- */
+
+function crank() {
+  if (!running) return;
+
+  if (paper <= 0) {
+    $('status').textContent = 'OUT OF PAPER! BUY AN UPGRADE!';
+    anger = Math.min(100, anger + .3);
+    return;
+  }
+
+  const multiplier = boostTimer > 0 ? 3 : 1;
+  const amount = Math.ceil(speed * multiplier);
+
+  pages += amount;
+  tokens += Math.max(1, Math.floor(amount / 3));
+  paper -= .22 * amount;
+  heat += .28 * amount;
+
+  sound('crank');
+
+  if (Math.random() < .22) {
+    floatingText('+' + amount + ' PAGES', 40 + Math.random() * 60, 50 + Math.random() * 50);
+  }
+
+  $('printer').style.transform =
+    `translate(-50%, -50%) translateY(${Math.random() * 5}px)`;
+
+  $('paperOutput').style.height = `${Math.min(65, 12 + (pages % 50))}px`;
+
+  updateHUD();
+
+  if (pages >= 10000) endGame(true);
+}
+
+/* ---------- UPGRADES ---------- */
+
+function powerBoost() {
+  if (!running) return;
+
+  if (tokens < 20) {
+    $('status').textContent = 'NOT ENOUGH TOKENS FOR A BOOST!';
+    return;
+  }
+
+  tokens -= 20;
+  boostTimer = 5;
+  speed = Math.min(5, speed + .5);
+  sound('boost');
+  $('status').textContent = 'POWER BOOST ACTIVATED! GO CRAZY!';
+  floatingText('POWER BOOST!', 45, 40);
+  updateHUD();
+}
+
+function randomUpgrade() {
+  if (!running) return;
+
+  if (tokens < 35) {
+    $('status').textContent = 'YOU NEED 35 TOKENS!';
+    return;
+  }
+
+  tokens -= 35;
+
+  const upgrades = [
+    {
+      name: 'PAPER DELIVERY!',
+      message: 'Paper supply restored!',
+      apply: () => paper = Math.min(100, paper + 55)
+    },
+    {
+      name: 'COOLING FAN!',
+      message: 'Printer heat reduced!',
+      apply: () => heat = Math.max(0, heat - 65)
+    },
+    {
+      name: 'BOSS DISTRACTION!',
+      message: 'Mr. Grump is distracted!',
+      apply: () => {
+        anger = Math.max(0, anger - 25);
+        distractionTimer = 7;
+      }
+    },
+    {
+      name: 'COFFEE DELIVERY!',
+      message: 'Speed increased!',
+      apply: () => speed = Math.min(5, speed + .8)
+    },
+    {
+      name: 'BONUS PRINT!',
+      message: 'You received 500 bonus pages!',
+      apply: () => pages += 500
+    }
+  ];
+
+  const upgrade = upgrades[Math.floor(Math.random() * upgrades.length)];
+  upgrade.apply();
+
+  sound('upgrade');
+  $('status').textContent = upgrade.name + ' — ' + upgrade.message;
+  floatingText(upgrade.name, 45, 45);
+  updateHUD();
+
+  if (pages >= 10000) endGame(true);
+}
+
+/* ---------- VISUAL EFFECTS ---------- */
+
+function floatingText(text, x, y) {
+  const element = document.createElement('div');
+  element.className = 'float-text';
+  element.textContent = text;
+  element.style.left = x + '%';
+  element.style.top = y + '%';
+  $('screen').appendChild(element);
+
+  setTimeout(() => element.remove(), 950);
+}
+
+const popupMessages = [
+  ['URGENT EMAIL', 'THE BOSS NEEDS MORE PAGES!'],
+  ['SYSTEM WARNING', 'PRINTER ACTIVITY TOO HIGH!'],
+  ['MEETING INVITE', 'YOU ARE LATE. PRINT FASTER.'],
+  ['HR DEPARTMENT', 'YOUR PERFORMANCE IS BEING REVIEWED.'],
+  ['UNKNOWN SENDER', 'KEEP GOING. HE IS WATCHING.'],
+  ['PRINTER ERROR', 'HAVE YOU TRIED PRINTING HARDER?']
+];
+
+function spawnPopup() {
+  const [title, message] = popupMessages[Math.floor(Math.random() * popupMessages.length)];
+
+  const popup = document.createElement('div');
+  popup.className = 'popup';
+
+  popup.style.left = Math.random() * 65 + '%';
+  popup.style.top = 20 + Math.random() * 65 + '%';
+  popup.innerHTML = `
+    <div class="popup-head">${title} <span style="float:right">✕</span></div>
+    <div class="popup-body">${message}</div>
+  `;
+
+  $('screen').appendChild(popup);
+
+  setTimeout(() => {
+    popup.remove();
+  }, 2500 + Math.random() * 1500);
+}
+
+/* ---------- MAIN GAME LOOP ---------- */
+
+function gameLoop(timestamp) {
+  if (!running) return;
+
+  const dt = Math.min((timestamp - lastFrame) / 1000, .05);
+  lastFrame = timestamp;
+
+  timeLeft -= dt;
+
+  if (boostTimer > 0) boostTimer -= dt;
+  if (distractionTimer > 0) distractionTimer -= dt;
+
+  // Continuous printing while SPACE is held.
+  if (crankHeld) {
+    crankAccumulator += dt;
+    const interval = Math.max(.055, .14 / speed);
+
+    while (crankAccumulator >= interval) {
+      crank();
+      crankAccumulator -= interval;
+      if (!running) return;
+    }
+  }
+
+  // Printer cools down slowly.
+  heat = Math.max(0, heat - dt * .9);
+
+  // Paper and heat problems affect boss anger.
+  if (paper <= 0) anger += dt * 3;
+  if (heat >= 100) {
+    anger += dt * 2.5;
+    heat = 100;
+  }
+
+  // Boss gets impatient over time.
+  if (distractionTimer <= 0) anger += dt * .12;
+
+  // More popups as the shift becomes chaotic.
+  popupTimer += dt;
+  const popupInterval = Math.max(1.1, 4.5 - pages / 3500);
+
+  if (popupTimer >= popupInterval) {
+    popupTimer = 0;
+    spawnPopup();
+
+    if (pages > 1500) {
+      spawnPopup();
+    }
+  }
+
+  // Boss starts shaking when anger is high.
+  $('gameBoss').classList.toggle('boss-angry', anger > 55);
+
+  if (anger > 80) {
+    $('gameMessage').textContent = 'THE BOSS IS FURIOUS!';
+    $('gameBoss').style.filter = 'drop-shadow(0 0 25px red)';
+  } else if (anger > 50) {
+    $('gameMessage').textContent = 'HE IS STARTING TO LOSE IT...';
+  } else if (boostTimer > 0) {
+    $('gameMessage').textContent = 'MAXIMUM PRINTING POWER!';
+  } else {
+    $('gameMessage').textContent = 'KEEP THAT PRINTER MOVING!';
+  }
+
+  if (Math.random() < dt * .5) {
+    $('screen').style.transform = anger > 75
+      ? `translate(${Math.random() * 5 - 2}px, ${Math.random() * 5 - 2}px)`
+      : 'translate(0,0)';
+  }
+
+  updateHUD();
+
+  if (timeLeft <= 0) {
+    endGame(false, 'TIME IS UP!');
+    return;
+  }
+
+  if (anger >= 100) {
+    endGame(false, 'MR. GRUMP HAS HAD ENOUGH!');
+    return;
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+/* ---------- HUD ---------- */
+
+function updateHUD() {
+  $('pages').textContent = pages.toLocaleString();
+  $('tokens').textContent = Math.floor(tokens);
+  $('anger').textContent = Math.floor(anger) + '%';
+  $('time').textContent = Math.max(0, Math.ceil(timeLeft));
+
+  $('pagesFill').style.width = Math.min(100, pages / 10000 * 100) + '%';
+  $('angerFill').style.width = Math.min(100, anger) + '%';
+  $('paperFill').style.width = Math.max(0, paper) + '%';
+  $('heatFill').style.width = Math.min(100, heat) + '%';
+
+  $('speedLabel').textContent = 'SPEED: ' + speed.toFixed(1) + 'X';
+  $('printerLight').style.background = heat > 75 ? '#ff3b3b' : '#8aff80';
+  $('printerLight').style.boxShadow = heat > 75
+    ? '0 0 15px red'
+    : '0 0 15px #8aff80';
+}
+
+/* ---------- END GAME ---------- */
+
+function endGame(won, reason = '') {
+  if (!running) return;
+
+  running = false;
+  crankHeld = false;
+
+  if (won) {
+    sound('win');
+    $('endTitle').textContent = 'YOU DID IT!';
+    $('endText').textContent =
+      '10,000 PAGES. THE PRINTER HAS SURVIVED. MR. GRUMP IS SPEECHLESS.';
+  } else {
+    sound('lose');
+    $('endTitle').textContent = 'SHIFT FAILED!';
+    $('endText').textContent = reason || 'The boss has ended your shift.';
+  }
+
+  if (pages > bestScore) {
+    bestScore = pages;
+    localStorage.setItem('printomaticBest', bestScore);
+  }
+
+  $('finalScore').innerHTML =
+    `PAGES PRINTED: <strong style="color:var(--cyan)">${pages.toLocaleString()}</strong><br><br>
+     BEST SCORE: <strong style="color:var(--yellow)">${bestScore.toLocaleString()}</strong>`;
+
+  $('endScreen').style.display = 'flex';
+}
+
+/* ---------- INPUTS ---------- */
+
+function setCranking(value) {
+  if (!running) return;
+  crankHeld = value;
+
+  if (value) {
+    getAudio();
+    crankAccumulator = 0;
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) setCranking(true);
+  }
+
+  if (e.repeat) return;
+
+  if (e.key.toLowerCase() === 'z') powerBoost();
+  if (e.key.toLowerCase() === 'x') randomUpgrade();
+  if (e.key.toLowerCase() === 'm') toggleMute();
+});
+
+document.addEventListener('keyup', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    setCranking(false);
+  }
+});
+
+window.addEventListener('blur', () => setCranking(false));
+
+const crankButton = $('crankButton');
+
+crankButton.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  crankButton.setPointerCapture(e.pointerId);
+  setCranking(true);
+});
+
+crankButton.addEventListener('pointerup', () => setCranking(false));
+crankButton.addEventListener('pointercancel', () => setCranking(false));
+crankButton.addEventListener('lostpointercapture', () => setCranking(false));
+
+renderSlide();
+</script>
+</body>
+</html>
